@@ -1,0 +1,38 @@
+---
+title: "week 5 assignment"
+author: "eldon"
+date: "2026-09-22"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+Assignment 2:
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/Datasets")
+argiope<-read.table("Argiope_fertilization_small.csv",header=TRUE,sep=",")
+justduration<-lm(argiope$NumFertilized~argiope$InsertionDuration)
+justduration
+sizeandinsdur<-lm(argiope$NumFertilized~argiope$InsertionDuration+argiope$MaleSize)
+sizeandinsdur
+allpredictors <- lm(argiope$NumFertilized~argiope$InsertionDuration+argiope$MaleSize+argiope$FemaleSize+argiope$NumSacs+argiope$NumEggs+argiope$NumFertilized)
+allpredictors
+library(corrplot)
+cor(argiope[,c(3,6)])
+```
+In all linear models, I found that insertion duration is surprisingly negatively correlated with the number of eggs fertilized. When I use a corrplot to check, the relationship still comes back negative. Adding in the other variables tends to intensify the already negative relationship. The female spiders eat the male if he stays and mates for too long. Perhaps the longer insertion duration is a risk taken to ensure egg fertilization to compensate for when the male is unconfident a quick interaction will suffice. 
+
+Assignment 3:
+```{r,include=TRUE}
+quine<-read.table("quine.csv",header=TRUE,sep=",")
+quinemodel2<-lm(quine$Days~quine$Age+quine$Eth+quine$Lrn+quine$Sex)
+quinova<-anova(quinemodel2)
+quineaov<-aov(quinemodel2)
+TukeyHSD(quineaov)
+```
+The Tukey test I ran implies that out of the given categories, age and ethnicity appear to be the best predictors of whether a student will skip school. The F2 and F3 categories in age had consistently high difference in mean from the F1's specifically. The p-value for those tests also was good, with the F2 category generally being more likely to skip than F3. Ethnicity also appeared to be a predictor as aboriginal students had a high difference of means from non aboriginal students and the P value was the lowest in any category.

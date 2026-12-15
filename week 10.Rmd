@@ -1,0 +1,52 @@
+---
+title: "week 10"
+author: "eldon"
+date: "2026-11-19"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+I used data from a paper that measured the daily dentine apposition in three alligator specimens (Kosch and Zanno 2020, Sampling impacts the assessment of tooth growth and replacement rates in archosaurs: implications for paleontological studies). They took transects of individual teeth and estimated the age of the tooth using the average von Ebner Line Width (daily records of dentine apposition). The numerical continuous predictors I used were in order: # of transects, total tooth length, central axis height, age measurement from central axis height, and age measurement from total length. The response is von Ebner Increment Width or VEIW. There is also the categorical predictor of whether each tooth came from the small, medium, or large alligator.
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/homework/BIOS 620 week 3 homework and kosch zanno data")
+gators<-read.table("all 3 used.csv",header=TRUE,sep=",")
+library(ggplot2)
+pc<-prcomp(gators[-c(5,2,6)],center=TRUE,scale=TRUE)
+pc
+summary(pc)
+# broken stick
+broken_stick <- function(P) {
+sequence <- 1:P
+divided <- 1/sequence
+seq_sums <- sapply(sequence,FUN=function(k){
+subset <- divided[k:P]
+subset_sum <- sum(subset)
+i <- subset_sum/P
+return(i)})
+return(seq_sums)
+} #I ended up changing this code a bit because I would get an "unexpected }" error at "return(i)}" in the code on moodle.
+broken_stick(5)
+plot(pc$x[,1],pc$x[,2],xlab="pc1",ylab="pc2",col=c(as.factor(gators$gator.specimen),c("yellow","red","green"))) #plotted with yellow being the large gator, red as the medium, green as small. not sure why the first argument for color always decides to just be black, but it ends up that black is the large gator despite coding it as yellow.
+biplot(pc)
+```
+Only the first PC is retained according to our broken stick. In that one, everything except number of transects is rated at similar importance with VEIW at somewhere between -48 and -50. That makes a lot of sense because all of the important values are highly correlated with each other. That said, I am surprised to find that those 4 have a considerable relation to VEIW in this analysis, because those of the authors as well as my own previous analyses did not find any. The other interesting thing is that the small and medium gator plot closer to each other than the large does. They are more similar in size, so they do have more similar tooth size as well which would explain the layout. The small and medium specimens were roughly 35 and 90 cm long respectively, while the large one was somewhere between 9 and 12 feet. The author's "medium" specimen is still rather small by gator standards. I would call any gator less than 5 feet small.
+I still plotted PC2 so that I have something to plot at all.
+```{r,include=TRUE}
+library(vegan)
+set.seed(1)
+nmds<-metaMDS(gators[,-c(2,5,6)])
+plot(nmds)  #I just can't get coloring or pch to work no matter how I try it. R just keeps telling me that col() and pch is actually multiple arguments
+ordiplot(nmds,type="n")
+orditorp(nmds,display="species",col="red",air=.01)
+orditorp(nmds,display="sites",cex=1.25,air=.01)
+```
+We can see from the NMDS that the metrics of the teeth again cluster closer together than any does with the number of times the authors cut any tooth. This makes sense, but we also find here that the raw measurements of tooth length and central axis height plot out closer to each other than they do to the tooth age derived from the VEIWs. 
+```{r,include=TRUE}
+library(MASS)
+library(caret)
+lda<-lda(gator.specimen~tooth.length.mm+central.axis.height.mm+cah.biggest.age+tl.biggest.age,data=gators)
+plot(lda)
+```
+Similarly to the other analyses, the small and medium teeth plot together because they are closer in size than either are to the large gator. The large gator itself appears to be more variable than either of the other two. Its teeth do tend to be more variable in size. This is especially apparent in the figure of the original paper. So the LDA would be able to tell apart the metrics of a large tooth from a relatively small one with relative accuracy, which should be expected. 

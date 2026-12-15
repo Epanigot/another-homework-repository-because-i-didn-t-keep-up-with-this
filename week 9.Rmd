@@ -1,0 +1,77 @@
+---
+title: "week 9 homework"
+author: "eldon"
+date: "2026-11-07"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+Paper: 
+Taphonomic experiments imply a possible link between the evolution of multicellularity and the fossilization potential of soft-bodied organisms
+Authors:
+Elena Naimark, Dmitry Kirpotin, Natalia Boeva, Vladimir Gmoshinskiy, Maria Kalinina, Yulia Lyupina, Alexander Markov, Michail Nikitin, Alexander Shokurov, Dmitry Volkov
+DOI: 
+10.1002/ece3.7120
+Data:
+available on data dryad, the link is at the bottom of the webpage.
+
+The authors created sediments that emphasize different ions found in lagerstatten (geological formations that preserve fossils with exceptional detail) sediments that contain fossils of soft bodied organisms (SBO). The clay groups were clinochlore (Fe, Mg in artificial salt water/ASW, 1 year), chasmosite (Fe, ASW, 1 year), kaolinite (Al, ASW, 1 year), artificial SiO2 (Si, ASW, 1 year), montmorillonite (highest Si, fresh water, 5 years), and the ASW control with no sediment (1 year). They used carcasses of the model crustacean Artemis salina, at larval stages 1 and 2. They poured the clay into a small test tube, then the crustaceans before the clay settled and allowed them to mix. If the specimens did not gain good coverage from the clay, another layer was poured on top. The tubes were then sealed and stored for 1 year or 5 in the case of montmorillonite. After that, the tubes were unsealed and the sediment observed for changes. Then the carcasses were exhumed from their sediments, placed under a petri dish and observed under a microscope. The degree of preservation was placed into 1 of 5 categories, with 1 being full articulation, utmost details including gut contents, 5 being separate, limbless bodies. They then performed similar experiments with more simple organisms. The authors do not report any statistical analyses beyond visualization. As they claim in the paper, their experiments do not accurately mimic conditions found in natural lagerstatten. The point of this study was to observe the impacts of specific ions on preservation, not attempt to directly simulate fossilization. As a result, this  paper is to be the first of many that experimentally investigate organismal preservation in this way. I suspect that to be the reason the authors preferred to make simple abundance based observations over performing hard statistics. 
+
+Importantly for this assignment, the authors say in their results that the portion of aluminum and silicon in the clay types was the most important factor affecting overall preservation quality. Others were significantly less important such as magnesium and calcium. I set out to test this by creating linear models to predict the number of A. salina carcasses that would end up with high quality preservation (groups 1 and 2) using the element concentrations as predictors. Despite the presence of numerous elements in the clays, I concentrated on the ones that the study fully investigated: aluminum, silicon, calcium, iron, and magnesium.
+
+Even though the experiment does does not account for innumerable factors that affect preservation quality in lagerstatten, I still find the study very intriguing because I am aware of few other papers where the processes of fossilization are tested so directly. 
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/homework/Datasets")
+corpses<-read.table("Naimark et al 2020 sheet - data formatted2.csv",header=TRUE,row.names=1,sep=",")
+library(AICcmodavg)
+groups1and2<-corpses$real.1+corpses$real.2
+plot(corpses$perc.al,groups1and2)
+mod1<-glm(groups1and2~perc.al,data=corpses,family=Gamma)
+mod2<-glm(family=Gamma,data=corpses,groups1and2~perc.si)
+mod3<-glm(family=Gamma,data=corpses,groups1and2~perc.fe)
+mod4<-glm(family=Gamma,data=corpses,groups1and2~perc.mg)
+mod5<-glm(family=Gamma,data=corpses,groups1and2~perc.ca)
+AIC(mod1)
+AIC(mod2)
+AIC(mod3)
+AIC(mod4)
+AIC(mod5) ##AIC62.30694
+mod6<-glm(family=Gamma,data=corpses,groups1and2~perc.ca+perc.al)
+mod7<-glm(family=Gamma,data=corpses,groups1and2~perc.ca+perc.si)
+mod8<-glm(family=Gamma,data=corpses,groups1and2~perc.ca+perc.fe)
+mod9<-glm(family=Gamma,data=corpses,groups1and2~perc.ca+perc.mg)
+AIC(mod6)##AIC57.25369, decent P for variables
+AIC(mod7)
+AIC(mod8)
+AIC(mod9)
+mod10<-glm(family=Gamma,data=corpses,groups1and2~perc.ca*perc.al)
+mod11<-glm(family=Gamma,data=corpses,groups1and2~perc.ca*perc.si)
+mod12<-glm(family=Gamma,data=corpses,groups1and2~perc.ca*perc.fe)
+mod13<-glm(family=Gamma,data=corpses,groups1and2~perc.ca*perc.mg)
+AIC(mod10)##AIC57.85577
+AIC(mod11)
+AIC(mod12)
+AIC(mod13)
+summary(mod1)
+summary(mod2)
+summary(mod3)
+summary(mod4)
+summary(mod5)
+summary(mod6)
+summary(mod7)
+summary(mod8)
+summary(mod9)
+summary(mod10)
+summary(mod11)
+summary(mod12)
+summary(mod13)
+```
+I started by plotting the percentage of aluminum against the number of well preserved carcasses in groups 1 and 2. The distribution is all over the place, so I decided to use a generalized linear model of a gamma distribution instead of a regular one that assumes normal distribution because all of the elements will look like that. I then took the AIC of all of the models and interestingly found that the model accounting for calcium had the best score, despite the authors saying that it does not seem to affect preservation much. I then made models accounting for calcium and each of the others both with and without interaction. I found that the models involving both calcium and aluminum had the best AIC at 57, with only 0.5 difference. The lack of difference between those two models implies there is little interaction. Additionally, the model of calcium and aluminum with no interaction had the only significant Pr scores.
+
+
+
+

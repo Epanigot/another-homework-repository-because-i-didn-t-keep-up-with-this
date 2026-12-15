@@ -1,0 +1,81 @@
+---
+title: "week 7 assignment"
+author: "eldon"
+date: "2026-10-12"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/homework/Datasets")
+species<-read.table("species.csv",header=TRUE,sep=",")
+library(AICcmodavg)
+smod1<-glm(Species~Biomass*pH,family=poisson,data=species)
+smod2<-glm(Species~Biomass+pH,family=poisson,data=species)
+smod3<-glm(Species~Biomass,family=poisson,data=species)
+smod4<-glm(Species~pH,family=poisson,data=species)
+smod5<-glm(Species~1,family=poisson,data=species)
+smod1
+smod2
+smod3
+smod4
+smod5
+AICc(smod1)
+AICc(smod2)
+AICc(smod3)
+AICc(smod4)
+AICc(smod5)
+summary(smod1)
+summary(smod2)
+((452.346-83.201)/452.346)*100 ##explained deviance of smod1
+((452.346-99.242)/452.346)*100 ##explained deviance of smod2
+```
+smod1 is the model with interaction between both predictor variables, and has the lowest AIC of 514.4. The next down is smod2 with an AIC of 526.4. All the others have AIC scores of 600 or higher. Therefore, smod1 appears to be the best model. AICc produces similar results. Despite this, the two seem close enough that the difference deserves further investigation. While the AIC alone implies that smod1 is the better model, we see in the summary that the Pr score of Biomass:pHmid does not meet significance (0.166954). We also see that the explained deviance of smod2 is only slightly lower than that of smod1. Finally, the extra coefficients of smod1 will reduce the power of the model. Therefore, it may be better to use smod 2 instead to predict the data.
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/homework/Datasets")
+library(AICcmodavg)
+bol<-read.table("bolger.csv",header=TRUE,sep=",") ##f'it we bol
+bolmod1<-glm(RODENTSP~AGE*DISTX*PERSHRUB,data=bol,family="binomial") 
+bolmod2<-glm(RODENTSP~AGE*DISTX,data=bol,family="binomial") 
+bolmod3<-glm(RODENTSP~AGE*PERSHRUB,data=bol,family="binomial") 
+bolmod4<-glm(RODENTSP~DISTX*PERSHRUB,data=bol,family="binomial") 
+bolmod1 ##AIC16
+bolmod2
+bolmod3
+bolmod4 ##none are comparable to bolmod1
+bolmod5<-glm(RODENTSP~AGE+DISTX+PERSHRUB,data=bol,family="binomial") 
+bolmod6<-glm(RODENTSP~AGE*DISTX+PERSHRUB,data=bol,family="binomial") 
+bolmod7<-glm(RODENTSP~AGE+DISTX*PERSHRUB,data=bol,family="binomial") 
+bolmod5
+bolmod6 ##AIC10
+bolmod7
+AICc(bolmod1)
+AICc(bolmod2)
+AICc(bolmod3)
+AICc(bolmod4)
+AICc(bolmod5)
+AICc(bolmod6)
+AICc(bolmod7)
+```
+I began my analysis of this dataset by creating the most complicated binomial model (bolmod1) with all variables and interactions, then removing variables until I got a similar AIC. None of the variables returned an AIC within 2 of bolmod1. My next step where I accounted for variables being significant but not interacting returned bolmod6 having an even lower AIC/c. This implies that percent of shrubery is important, but does not interact with age or distance from human settlements. The logistic regression model makes sense because the response variable is simply presence or absence or the rodents. 
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/homework/Datasets")
+mrat<-read.table("molerat.csv",header=TRUE,sep=",")
+mratmod1<-glm(lnenergy~caste*lnmass,data=mrat,family=Gamma)
+mratmod2<-glm(lnenergy~caste+lnmass,data=mrat,family=Gamma)
+mratmod3<-glm(lnenergy~caste,data=mrat,family=Gamma)
+mratmod4<-glm(lnenergy~lnmass,data=mrat,family=Gamma)
+mratmod5<-glm(lnenergy~1,data=mrat,family=Gamma)
+mratmod1
+mratmod2 ##AIC18.52
+mratmod3
+mratmod4
+mratmod5
+summary(mratmod2)
+summary(mratmod1)
+```
+All analyses I performed imply that mratmod2 is the best model to predict the dataset. It has the lowest AIC score, with mratmod1 being a close second (with a delta of >1). However, mrat1 has more variables which will reduce that model's power. Additionally, multiple variables in mratmod1 do not have a Pr value lower than 0.05 (casteworker and casteworker:lnmass). Therefore, mratmod2 is very likely to be the best model to predict more data. 

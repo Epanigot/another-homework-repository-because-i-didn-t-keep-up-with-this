@@ -1,0 +1,76 @@
+---
+title: "week 6 homework"
+author: "eldon"
+date: "2026-09-29"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+```{r,include=TRUE}
+setwd("C:/Users/eldonpanigot/Documents/homework/Datasets")
+dr.s<-read.csv("Cell_Inhibition_Schoenfeld.csv",header=TRUE)
+library(AICcmodavg)
+mod1<-lm(dr.s$PercentSurvival~1)
+mod2<-lm(dr.s$PercentSurvival~dr.s$Inhibitor)
+mod3<-lm(dr.s$PercentSurvival~dr.s$Assay)
+mod4<-lm(dr.s$PercentSurvival~dr.s$Cell.Line)
+mod5<-lm(dr.s$PercentSurvival~dr.s$VHL)
+mod6<-lm(dr.s$PercentSurvival~dr.s$Replicate.)
+mod7<-lm(dr.s$PercentSurvival~dr.s$Concentration.uM)
+AICc(mod1)
+AICc(mod2)
+AICc(mod1)-AICc(mod2)
+AICc(mod3)
+AICc(mod2)-AICc(mod3)
+AICc(mod4)
+AICc(mod2)-AICc(mod4)
+AICc(mod5)
+AICc(mod2)-AICc(mod5)
+AICc(mod6)
+AICc(mod2)-AICc(mod6)
+AICc(mod7)
+AICc(mod2)-AICc(mod7)
+```
+I started using the "bottom up" approach because it accounts for 6 of the 10 models you asked for. I then ran AICc on all of those and found that concentration had the lowest value, being the only one below 4000. 
+```{r,include=TRUE}
+mod8<-lm(dr.s$PercentSurvival~dr.s$Concentration*dr.s$Assay)
+mod9<-lm(dr.s$PercentSurvival~dr.s$Concentration+dr.s$Assay)
+mod10<-lm(dr.s$PercentSurvival~dr.s$Concentration*dr.s$Cell.Line)
+mod11<-lm(dr.s$PercentSurvival~dr.s$Concentration+dr.s$Cell.Line)
+mod12<-lm(dr.s$PercentSurvival~dr.s$Concentration*dr.s$VHL)
+mod13<-lm(dr.s$PercentSurvival~dr.s$Concentration+dr.s$VHL)
+mod14<-lm(dr.s$PercentSurvival~dr.s$Concentration*dr.s$Replicate)
+mod15<-lm(dr.s$PercentSurvival~dr.s$Concentration+dr.s$Replicate)
+mod16<-lm(dr.s$PercentSurvival~dr.s$Concentration*dr.s$Inhibitor)
+mod17<-lm(dr.s$PercentSurvival~dr.s$Concentration+dr.s$Inhibitor)
+AICc(mod8)
+AICc(mod7)-AICc(mod8)
+AICc(mod9)
+AICc(mod8)-AICc(mod9)
+AICc(mod10)
+AICc(mod9)-AICc(mod10)
+AICc(mod11)
+AICc(mod9)-AICc(mod11)
+AICc(mod12)
+AICc(mod9)-AICc(mod12)
+AICc(mod13)
+AICc(mod9)-AICc(mod13)
+AICc(mod14)
+AICc(mod9)-AICc(mod14)
+AICc(mod15)
+AICc(mod9)-AICc(mod15)
+AICc(mod16)
+AICc(mod9)-AICc(mod16)
+AICc(mod17)
+AICc(mod16)-AICc(mod17)
+summary(mod16)
+summary(mod17)
+```
+For the next several, I tested the AICc with Concentration both with and without interaction with other predictors. All of these models have a comparable score with concentration by itself. The lowest ones are models 16 and 17 and the difference between the two is 2. Because the two are so close and testing the same variables with and without interaction, the similarity in AICc seems to imply that there is little interaction.
+The summary of both models further confirms this. Model 16 is the one with interaction and all variables are significant according to the Pr columns, except for the interaction. Meanwhile, model 17 without interaction has even more significant variables. Both models have similar R and P values as well, with the P value being very statistically significant. Our R-squared value only accounts for half of the data, so more models combining more models would likely assist if we wanted to grind that down.
